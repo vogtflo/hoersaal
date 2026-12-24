@@ -4,6 +4,8 @@ Unofficial Android client for the ETH Zürich Video Portal (https://video.ethz.c
 
 This project is not affiliated with or endorsed by ETH Zurich. "ETH" is a trademark of ETH Zurich.
 
+**[Download the APK](https://github.com/vogtflo/hoersaal/releases/latest)** and open it on your phone (Android 8.0 or newer).
+
 <p>
   <img src="docs/home.png" width="240" alt="Home screen">
   <img src="docs/course.png" width="240" alt="Course page">
