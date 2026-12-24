@@ -1010,25 +1010,7 @@ public class MainActivity extends Activity {
                 if (user == null) startActivity(new Intent(this, LoginActivity.class));
                 return;
             }
-            EditText name = new EditText(this), pw = new EditText(this);
-            name.setHint("User name");
-            name.setSingleLine();
-            pw.setHint("Password");
-            pw.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
-            LinearLayout box = column();
-            box.setPadding(dp(20), dp(8), dp(20), 0);
-            box.addView(name);
-            box.addView(pw);
-            AlertDialog.Builder b = new AlertDialog.Builder(this).setTitle("Lecture password")
-                .setMessage(Api.lectureLogin == null ? "Enter the user name and password from your lecturer."
-                    : "The last user name and password did not work here.")
-                .setView(box).setNegativeButton("Cancel", null)
-                .setPositiveButton("OK", (d, w) -> {
-                    Api.lectureLogin = new String[]{name.getText().toString().trim(), pw.getText().toString()};
-                    retry.run();
-                });
-            if (user == null) b.setNeutralButton("ETH sign-in", (d, w) -> startActivity(new Intent(this, LoginActivity.class)));
-            b.show();
+            PasswordDialog.show(this, ev.optString("title"), retry);
         });
     }
 
