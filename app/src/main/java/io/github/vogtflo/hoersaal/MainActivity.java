@@ -989,7 +989,7 @@ public class MainActivity extends Activity {
                 JSONObject ev = Api.event(it.id);
                 List<JSONObject> ts = Dl.tracks(ev);
                 if (ts == null) {
-                    toast("Not allowed. Sign in with your ETH account.");
+                    toast(Api.denied(ev, user == null));
                     if (user == null) ui.post(() -> startActivity(new Intent(this, LoginActivity.class)));
                     return;
                 }
@@ -1030,7 +1030,7 @@ public class MainActivity extends Activity {
                 }
                 JSONObject ev = Api.event(it.id);
                 List<JSONObject> ts = Dl.tracks(ev);
-                if (ts == null) { toast("Not allowed. Sign in with your ETH account."); return; }
+                if (ts == null) { toast(Api.denied(ev, user == null)); return; }
                 if (ts.isEmpty()) { toast("No downloadable mp4 track."); return; }
                 String series = ev.optJSONObject("series") == null ? "" : ev.getJSONObject("series").optString("title");
                 String r = Dl.start(this, it.id, ev.optString("title"), series,

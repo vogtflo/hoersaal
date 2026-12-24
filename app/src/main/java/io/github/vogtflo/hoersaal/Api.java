@@ -62,8 +62,15 @@ class Api {
         return sd == null || sd.isNull("thumbnail") ? "" : sd.optString("thumbnail");
     }
 
+    // Why an event has no tracks for this user.
+    static String denied(JSONObject ev, boolean signedOut) {
+        if (!ev.optBoolean("hasPassword")) return "Not allowed. Sign in with your ETH account.";
+        return signedOut ? "This lecture needs sign-in or its own password."
+            : "This lecture has its own password. The app cannot open it yet.";
+    }
+
     static JSONObject event(String evId) throws Exception {
-        return gql("query($id:ID!){eventById(id:$id){__typename ... on AuthorizedEvent{title series{title}"
+        return gql("query($id:ID!){eventById(id:$id){__typename ... on AuthorizedEvent{title hasPassword series{title}"
             + " syncedData{thumbnail} authorizedData{tracks{uri flavor mimetype resolution}}}}}",
             new JSONObject().put("id", evId)).getJSONObject("eventById");
     }
