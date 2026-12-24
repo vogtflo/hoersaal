@@ -24,10 +24,10 @@ public class DlTest {
         assertEquals("https://x/a1080", ts.get(0).getString("uri")); // first flavor, best height first
     }
 
-    @Test public void passwordLectureSaysSo() throws Exception {
-        JSONObject locked = new JSONObject("{\"hasPassword\":true}");
-        assertTrue(Api.denied(locked, false).contains("own password"));
-        assertFalse(Api.denied(new JSONObject(), false).contains("password"));
+    @Test public void onlyLockedPasswordLecturesAsk() throws Exception {
+        assertTrue(Api.needsPassword(new JSONObject("{\"hasPassword\":true,\"authorizedData\":null}")));
+        assertFalse(Api.needsPassword(new JSONObject("{\"hasPassword\":true,\"authorizedData\":{}}")));
+        assertFalse(Api.needsPassword(new JSONObject("{\"hasPassword\":false}")));
     }
 
     @Test public void notAuthorizedGivesNull() throws Exception {

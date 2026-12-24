@@ -155,6 +155,7 @@ class SeriesScreen {
                 try {
                     JSONObject ev = Api.event(it.id);
                     List<JSONObject> ts = Dl.tracks(ev);
+                    if (ts == null && Api.needsPassword(ev)) { act.denied(ev, () -> downloadAll(act, l)); return; }
                     if (ts == null || ts.isEmpty()) continue;
                     String series = ev.optJSONObject("series") == null ? "" : ev.getJSONObject("series").optString("title");
                     String r = Dl.start(act, it.id, ev.optString("title"), series,

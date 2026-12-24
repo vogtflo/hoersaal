@@ -14,6 +14,7 @@ This project is not affiliated with or endorsed by ETH Zurich. "ETH" is a tradem
 
 - Stream lectures, or download them and watch offline
 - Sign in with your ETH account to see protected lectures
+- Open lectures that have their own password
 - Browse by department and semester, or search
 - My List and playlists
 - Watch progress per lecture and per course

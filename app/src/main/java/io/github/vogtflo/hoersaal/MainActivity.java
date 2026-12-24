@@ -256,6 +256,7 @@ public class MainActivity extends Activity {
     private void logout() {
         CookieManager.getInstance().removeAllCookies(null);
         CookieManager.getInstance().flush();
+        Api.lectureLogin = null;
         refreshUser();
     }
 
@@ -989,8 +990,7 @@ public class MainActivity extends Activity {
                 JSONObject ev = Api.event(it.id);
                 List<JSONObject> ts = Dl.tracks(ev);
                 if (ts == null) {
-                    toast(Api.denied(ev, user == null));
-                    if (user == null) ui.post(() -> startActivity(new Intent(this, LoginActivity.class)));
+                    denied(ev, () -> play(it));
                     return;
                 }
                 if (ts.isEmpty()) { toast("No playable mp4 track."); return; }
@@ -999,6 +999,36 @@ public class MainActivity extends Activity {
                     .putExtra("tracks", new JSONArray(ts).toString()).putExtra("idx", ts.indexOf(Dl.pick(this, ts)));
                 ui.post(() -> startActivityForResult(i, 1));
             } catch (Exception e) { toast("Cannot load video: " + e.getMessage()); }
+        });
+    }
+
+    // No tracks: ask for the lecture's own password, else point to the ETH sign-in.
+    void denied(JSONObject ev, Runnable retry) {
+        ui.post(() -> {
+            if (!Api.needsPassword(ev)) {
+                toast("Not allowed. Sign in with your ETH account.");
+                if (user == null) startActivity(new Intent(this, LoginActivity.class));
+                return;
+            }
+            EditText name = new EditText(this), pw = new EditText(this);
+            name.setHint("User name");
+            name.setSingleLine();
+            pw.setHint("Password");
+            pw.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+            LinearLayout box = column();
+            box.setPadding(dp(20), dp(8), dp(20), 0);
+            box.addView(name);
+            box.addView(pw);
+            AlertDialog.Builder b = new AlertDialog.Builder(this).setTitle("Lecture password")
+                .setMessage(Api.lectureLogin == null ? "Enter the user name and password from your lecturer."
+                    : "The last user name and password did not work here.")
+                .setView(box).setNegativeButton("Cancel", null)
+                .setPositiveButton("OK", (d, w) -> {
+                    Api.lectureLogin = new String[]{name.getText().toString().trim(), pw.getText().toString()};
+                    retry.run();
+                });
+            if (user == null) b.setNeutralButton("ETH sign-in", (d, w) -> startActivity(new Intent(this, LoginActivity.class)));
+            b.show();
         });
     }
 
@@ -1030,7 +1060,7 @@ public class MainActivity extends Activity {
                 }
                 JSONObject ev = Api.event(it.id);
                 List<JSONObject> ts = Dl.tracks(ev);
-                if (ts == null) { toast(Api.denied(ev, user == null)); return; }
+                if (ts == null) { denied(ev, () -> thumbDl(it)); return; }
                 if (ts.isEmpty()) { toast("No downloadable mp4 track."); return; }
                 String series = ev.optJSONObject("series") == null ? "" : ev.getJSONObject("series").optString("title");
                 String r = Dl.start(this, it.id, ev.optString("title"), series,

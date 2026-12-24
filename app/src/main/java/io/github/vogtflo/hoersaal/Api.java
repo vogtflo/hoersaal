@@ -62,16 +62,21 @@ class Api {
         return sd == null || sd.isNull("thumbnail") ? "" : sd.optString("thumbnail");
     }
 
-    // Why an event has no tracks for this user.
-    static String denied(JSONObject ev, boolean signedOut) {
-        if (!ev.optBoolean("hasPassword")) return "Not allowed. Sign in with your ETH account.";
-        return signedOut ? "This lecture needs sign-in or its own password."
-            : "This lecture has its own password. The app cannot open it yet.";
-    }
+    // {user, password} of a password lecture: kept in memory only, so one entry covers a course.
+    static volatile String[] lectureLogin;
+
+    static boolean needsPassword(JSONObject ev) { return ev.optBoolean("hasPassword") && ev.isNull("authorizedData"); }
 
     static JSONObject event(String evId) throws Exception {
-        return gql("query($id:ID!){eventById(id:$id){__typename ... on AuthorizedEvent{title hasPassword series{title}"
-            + " syncedData{thumbnail} authorizedData{tracks{uri flavor mimetype resolution}}}}}",
-            new JSONObject().put("id", evId)).getJSONObject("eventById");
+        JSONObject ev = event(evId, new JSONObject().put("id", evId));
+        String[] l = lectureLogin;
+        if (l == null || !needsPassword(ev)) return ev;
+        return event(evId, new JSONObject().put("id", evId).put("u", l[0]).put("p", l[1]));
+    }
+
+    private static JSONObject event(String evId, JSONObject vars) throws Exception {
+        return gql("query($id:ID!,$u:String,$p:String){eventById(id:$id){__typename ... on AuthorizedEvent{title hasPassword series{title}"
+            + " syncedData{thumbnail} authorizedData(user:$u,password:$p){tracks{uri flavor mimetype resolution}}}}}",
+            vars).getJSONObject("eventById");
     }
 }
