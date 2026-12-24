@@ -285,7 +285,7 @@ public class MainActivity extends Activity {
         return r;
     }
 
-    List<Item> parse(JSONArray a) throws JSONException {
+    static List<Item> parse(JSONArray a) throws JSONException {
         List<Item> l = new ArrayList<>();
         for (int i = 0; i < a.length(); i++) {
             JSONObject o = a.getJSONObject(i);
@@ -315,7 +315,7 @@ public class MainActivity extends Activity {
         return l;
     }
 
-    private String creators(JSONArray a) {
+    private static String creators(JSONArray a) {
         if (a == null) return "";
         StringBuilder s = new StringBuilder();
         for (int i = 0; i < a.length(); i++) s.append(i > 0 ? ", " : "").append(a.optString(i));

@@ -41,6 +41,21 @@ public class DlTest {
         assertEquals("0 videos", Ui.count(0, "video"));
     }
 
+    @Test public void searchSkipsPortalPages() throws Exception {
+        JSONArray a = new JSONArray("[{\"__typename\":\"SearchRealm\"},"
+            + "{\"__typename\":\"SearchEvent\",\"id\":\"esAB\",\"title\":\"T\"},"
+            + "{\"__typename\":\"SearchSeries\",\"id\":\"ssCD\",\"title\":\"C\"}]");
+        List<MainActivity.Item> l = MainActivity.parse(a);
+        assertEquals(2, l.size());
+        assertEquals("evAB", l.get(0).id);
+        assertEquals("srCD", l.get(1).id);
+    }
+
+    @Test public void errorPageGivesAReadableMessage() {
+        try { Api.json("<!DOCTYPE html>", 503); fail(); }
+        catch (java.io.IOException e) { assertEquals("The video portal is not reachable (HTTP 503)", e.getMessage()); }
+    }
+
     @Test public void notAuthorizedGivesNull() throws Exception {
         assertNull(Dl.tracks(new JSONObject("{}")));
     }

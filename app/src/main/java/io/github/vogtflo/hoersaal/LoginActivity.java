@@ -32,7 +32,13 @@ public class LoginActivity extends Activity {
         ImageView close = Ui.iconBtn(this, R.drawable.ic_close, Ui.WHITE);
         close.setOnClickListener(v -> finish());
         bar.addView(close);
-        WebView w = new WebView(this);
+        WebView w;
+        try { w = new WebView(this); }
+        catch (RuntimeException e) { // missing or switched off
+            Toast.makeText(this, "Sign-in needs Android System WebView", Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
         w.setBackgroundColor(Color.WHITE);
         w.getSettings().setJavaScriptEnabled(true);
         w.getSettings().setDomStorageEnabled(true);

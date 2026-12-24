@@ -13,7 +13,8 @@ import org.json.*;
 class SearchScreen {
     private final MainActivity act;
     private List<MainActivity.Item> lastResults = new ArrayList<>();
-    private String lastQuery = "";
+    private String lastQuery = "", doneQuery = ""; // doneQuery: what lastResults belong to
+    private boolean failed;
     private int seq;
     private Runnable pendingSearch;
 
@@ -61,21 +62,27 @@ class SearchScreen {
     }
 
     private void runSearch(String q, LinearLayout results) {
-        if (q.equals(lastQuery) && !lastResults.isEmpty()) return;
         lastQuery = q;
-        int my = ++seq;
-        if (q.length() < 2) { lastResults = new ArrayList<>(); fillResults(results); return; }
+        int my = ++seq; // also drops the answer of an older, slower query
+        failed = false;
+        if (q.length() < 2 || q.equals(doneQuery)) { fillResults(results); return; }
+        fillResults(results);
         act.io.execute(() -> {
             try {
-                List<MainActivity.Item> l = act.parse(Api.search(q, null, null));
-                act.ui.post(() -> { if (my == seq) { lastResults = l; fillResults(results); } });
-            } catch (Exception ex) { act.toast("Search failed: " + ex.getMessage()); }
+                List<MainActivity.Item> l = MainActivity.parse(Api.search(q, null, null));
+                act.ui.post(() -> { if (my == seq) { doneQuery = q; lastResults = l; fillResults(results); } });
+            } catch (Exception ex) {
+                act.toast("Search failed: " + ex.getMessage());
+                act.ui.post(() -> { if (my == seq) { failed = true; fillResults(results); } });
+            }
         });
     }
 
     private void fillResults(LinearLayout box) {
         box.removeAllViews();
         if (lastQuery.length() < 2) box.addView(act.deptGrid());
+        else if (!lastQuery.equals(doneQuery)) box.addView(act.empty(failed ? "Search failed" : "Searching…",
+            failed ? "Press search on the keyboard to try again." : ""));
         else if (lastResults.isEmpty()) box.addView(act.empty("No results", "Nothing found for \"" + lastQuery + "\"."));
         else for (int i = 0; i < lastResults.size(); i++) box.addView(act.listRow(lastResults.get(i), null, i));
     }

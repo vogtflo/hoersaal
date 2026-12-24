@@ -23,11 +23,17 @@ class Api {
         try (OutputStream o = c.getOutputStream()) {
             o.write(new JSONObject().put("query", query).put("variables", vars).toString().getBytes("UTF-8"));
         }
-        InputStream in = c.getResponseCode() < 400 ? c.getInputStream() : c.getErrorStream();
-        String body = new String(read(in), "UTF-8");
-        JSONObject r = new JSONObject(body);
+        int code = c.getResponseCode();
+        InputStream in = code < 400 ? c.getInputStream() : c.getErrorStream();
+        String body = in == null ? "" : new String(read(in), "UTF-8");
+        JSONObject r = json(body, code);
         if (r.optJSONObject("data") == null) throw new IOException(r.optString("errors", body));
         return r.getJSONObject("data");
+    }
+
+    static JSONObject json(String body, int code) throws IOException {
+        try { return new JSONObject(body); }
+        catch (JSONException e) { throw new IOException("The video portal is not reachable (HTTP " + code + ")"); }
     }
 
     // Display name, "" if the server says signed out (expired or never signed in), null if unreachable.

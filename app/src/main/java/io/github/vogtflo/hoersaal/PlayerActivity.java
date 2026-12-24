@@ -25,7 +25,7 @@ public class PlayerActivity extends Activity {
     private String id, title, series, thumb;
     private JSONArray tracks;
     private int idx, seekTo = -1, si;
-    private boolean done, dragging, shown = true;
+    private boolean done, dragging, paused, shown = true;
     private final float[] speeds = {1f, 1.25f, 1.5f, 2f};
     private final Runnable hide = () -> show(false);
     private final Runnable tick = new Runnable() {
@@ -169,7 +169,8 @@ public class PlayerActivity extends Activity {
             seekTo = -1;
             if (s > 0 && s < m.getDuration() - 5000) vv.seekTo(s);
             if (si > 0) m.setPlaybackParams(new PlaybackParams().setSpeed(speeds[si]));
-            vv.start();
+            if (paused) vv.pause(); else vv.start();
+            paused = false;
             show(true);
         });
         vv.setOnInfoListener((m, what, extra) -> {
@@ -286,6 +287,7 @@ public class PlayerActivity extends Activity {
     @Override protected void onPause() {
         super.onPause();
         int p = vv.getCurrentPosition(), d = vv.getDuration();
+        paused = d > 0 && !vv.isPlaying(); // d <= 0: still loading, so it may start
         if (!done && p > 0 && d > 0) {
             saveWatched();
             Lists.recent(this, id, title, series, thumb, p, d);
