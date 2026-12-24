@@ -1,0 +1,22 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'io.github.vogtflo.hoersaal'
+    compileSdk 34
+    defaultConfig { applicationId 'io.github.vogtflo.hoersaal'; minSdk 26; targetSdk 34; versionCode 1; versionName '1.0' }
+    // Release key: a properties file outside the repo (storeFile, storePassword, keyAlias, keyPassword).
+    def keyFile = file(System.getenv('HOERSAAL_KEY') ?: "${System.getProperty('user.home')}/Documents/hoersaal-signing-backup/release.properties")
+    if (keyFile.exists()) {
+        def k = new Properties()
+        keyFile.withInputStream { k.load(it) }
+        signingConfigs { release { storeFile file(k.storeFile); storePassword k.storePassword; keyAlias k.keyAlias; keyPassword k.keyPassword } }
+        buildTypes { release { signingConfig signingConfigs.release } }
+    }
+    // Not debuggable: `adb run-as` cannot read the saved login cookie or the downloads.
+    buildTypes { debug { debuggable false } }
+    testOptions { unitTests.returnDefaultValues = true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+}
