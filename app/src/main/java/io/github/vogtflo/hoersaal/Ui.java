@@ -279,7 +279,13 @@ class Ui {
                 if (System.currentTimeMillis() - t0 > 300) { // queued a while: is anyone still showing it?
                     boolean wanted = false;
                     for (ImageView x : WAIT.get(src)) if (x.isAttachedToWindow() && src.equals(x.getTag())) wanted = true;
-                    if (!wanted) { WAIT.remove(src); return; }
+                    if (!wanted) {
+                        UI.post(() -> { // on the UI thread, so no view can join while the entry goes away
+                            List<ImageView> ws = WAIT.remove(src);
+                            if (ws != null) for (ImageView x : ws) if (x.isAttachedToWindow() && src.equals(x.getTag())) load(x, src);
+                        });
+                        return;
+                    }
                 }
                 Bitmap b = null;
                 try { b = fetch(src, dir); } catch (Exception ignored) {}
@@ -313,7 +319,7 @@ class Ui {
                     HttpURLConnection c = (HttpURLConnection) new URL(src).openConnection();
                     c.setConnectTimeout(8000);
                     c.setReadTimeout(10000);
-                    try (java.io.InputStream in = c.getInputStream()) { data = in.readAllBytes(); }
+                    try (java.io.InputStream in = c.getInputStream()) { data = Api.read(in); }
                     dir.mkdirs();
                     File tmp = new File(dir, cached.getName() + ".tmp");
                     java.nio.file.Files.write(tmp.toPath(), data);

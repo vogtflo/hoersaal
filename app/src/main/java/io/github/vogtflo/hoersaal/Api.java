@@ -24,7 +24,7 @@ class Api {
             o.write(new JSONObject().put("query", query).put("variables", vars).toString().getBytes("UTF-8"));
         }
         InputStream in = c.getResponseCode() < 400 ? c.getInputStream() : c.getErrorStream();
-        String body = new String(in.readAllBytes(), "UTF-8");
+        String body = new String(read(in), "UTF-8");
         JSONObject r = new JSONObject(body);
         if (r.optJSONObject("data") == null) throw new IOException(r.optString("errors", body));
         return r.getJSONObject("data");
@@ -60,6 +60,14 @@ class Api {
     static String thumb(JSONObject ev) {
         JSONObject sd = ev.optJSONObject("syncedData");
         return sd == null || sd.isNull("thumbnail") ? "" : sd.optString("thumbnail");
+    }
+
+    // InputStream.readAllBytes exists only from Android 13.
+    static byte[] read(InputStream in) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buf = new byte[16 * 1024];
+        for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
+        return out.toByteArray();
     }
 
     // {user, password} of a password lecture: kept in memory only, so one entry covers a course.

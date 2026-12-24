@@ -39,7 +39,7 @@ class Store {
         if (fs == null) return out;
         for (File f : fs) {
             try (FileInputStream in = new FileInputStream(f)) {
-                out.add(new JSONObject(new String(in.readAllBytes(), "UTF-8")));
+                out.add(new JSONObject(new String(Api.read(in), "UTF-8")));
             } catch (Exception ignored) {}
         }
         out.sort((a, b) -> a.optString("title").compareToIgnoreCase(b.optString("title")));
@@ -54,7 +54,7 @@ class Store {
 
     static JSONObject meta(Context c, String key) {
         try (FileInputStream in = new FileInputStream(new File(dir(c), key + ".json"))) {
-            return new JSONObject(new String(in.readAllBytes(), "UTF-8"));
+            return new JSONObject(new String(Api.read(in), "UTF-8"));
         } catch (Exception e) { return new JSONObject(); }
     }
 

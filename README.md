@@ -31,13 +31,14 @@ Android 8.0 or newer. Signing in is optional and offered on the first open. With
 You need JDK 17 and the Android SDK (platform 34). Set `ANDROID_HOME`, or create `local.properties` with `sdk.dir=/path/to/sdk`.
 
 ```sh
-./gradlew testDebugUnitTest assembleDebug
+./gradlew testDebugUnitTest lintDebug assembleDebug
 adb install app/build/outputs/apk/debug/app-debug.apk
 ```
 
 ## Privacy
 
 - You sign in on the ETH / Switch edu-ID page inside the app. The app does not read or store your password.
+- A lecture password that you enter is sent to `video.ethz.ch` only. It is kept in memory and never saved.
 - The session cookie, downloads, lists and progress stay in the app's private storage on your phone.
 - The app has no analytics and no server of its own.
 

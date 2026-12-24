@@ -30,6 +30,12 @@ public class DlTest {
         assertFalse(Api.needsPassword(new JSONObject("{\"hasPassword\":false}")));
     }
 
+    @Test public void readTakesTheWholeStream() throws Exception {
+        byte[] data = new byte[50_000];
+        for (int i = 0; i < data.length; i++) data[i] = (byte) i;
+        assertArrayEquals(data, Api.read(new java.io.ByteArrayInputStream(data)));
+    }
+
     @Test public void notAuthorizedGivesNull() throws Exception {
         assertNull(Dl.tracks(new JSONObject("{}")));
     }

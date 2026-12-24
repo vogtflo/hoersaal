@@ -683,7 +683,7 @@ public class MainActivity extends Activity {
         String body = "{children{name blocks{... on SeriesBlock{" + SERIES_Q + "}}}} ";
         StringBuilder q = new StringBuilder("{");
         for (int i = 0; i < DEPTS.length; i++) {
-            String path = "/lectures/" + DEPTS[i][0].toLowerCase() + "/";
+            String path = "/lectures/" + DEPTS[i][0].toLowerCase(Locale.ROOT) + "/";
             q.append("c").append(i).append(":realmByPath(path:\"").append(path).append(s1).append("\")").append(body);
             q.append("p").append(i).append(":realmByPath(path:\"").append(path).append(s2).append("\")").append(body);
         }
@@ -828,7 +828,7 @@ public class MainActivity extends Activity {
         io.execute(() -> {
             try {
                 JSONObject r = Api.gql("query($p:String!){realmByPath(path:$p){children{name path children{name path}}}}",
-                    new JSONObject().put("p", "/lectures/" + code.toLowerCase())).optJSONObject("realmByPath");
+                    new JSONObject().put("p", "/lectures/" + code.toLowerCase(Locale.ROOT))).optJSONObject("realmByPath");
                 List<String[]> sems = new ArrayList<>(); // {label, path, sort key}
                 JSONArray years = r == null ? new JSONArray() : r.getJSONArray("children");
                 for (int i = 0; i < years.length(); i++) {
@@ -1005,6 +1005,7 @@ public class MainActivity extends Activity {
     // No tracks: ask for the lecture's own password, else point to the ETH sign-in.
     void denied(JSONObject ev, Runnable retry) {
         ui.post(() -> {
+            if (isFinishing() || isDestroyed()) return;
             if (!Api.needsPassword(ev)) {
                 toast("Not allowed. Sign in with your ETH account.");
                 if (user == null) startActivity(new Intent(this, LoginActivity.class));
@@ -1022,11 +1023,13 @@ public class MainActivity extends Activity {
     // Shows the result of starting a download. If Wi-Fi only blocked it, asks whether to use mobile data anyway.
     void offer(String r, String ok, Runnable retry) {
         if (r == null) toast(ok);
-        else if (r.startsWith("Wi-Fi only")) ui.post(() -> new AlertDialog.Builder(this)
-            .setTitle("Wi-Fi only is on")
-            .setMessage("You are not on Wi-Fi. Download over mobile data anyway until you close the app? Roaming charges may apply.")
-            .setPositiveButton("Download anyway", (d, w) -> { Dl.allowMobile = true; retry.run(); })
-            .setNegativeButton("Cancel", null).show());
+        else if (r.startsWith("Wi-Fi only")) ui.post(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            new AlertDialog.Builder(this).setTitle("Wi-Fi only is on")
+                .setMessage("You are not on Wi-Fi. Download over mobile data anyway until you close the app? Roaming charges may apply.")
+                .setPositiveButton("Download anyway", (d, w) -> { Dl.allowMobile = true; retry.run(); })
+                .setNegativeButton("Cancel", null).show();
+        });
         else toast(r);
     }
 

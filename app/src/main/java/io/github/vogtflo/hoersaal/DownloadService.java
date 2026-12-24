@@ -67,7 +67,9 @@ public class DownloadService extends Service {
         nm.createNotificationChannel(new NotificationChannel("dl", "Download progress", NotificationManager.IMPORTANCE_LOW));
         nm.deleteNotificationChannel("done");
         nm.createNotificationChannel(new NotificationChannel("result", "Download results", NotificationManager.IMPORTANCE_LOW));
-        startForeground(1, progress(null, "Starting…", 0, 0, 1), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+        Notification first = progress(null, "Starting…", 0, 0, 1);
+        if (android.os.Build.VERSION.SDK_INT >= 29) startForeground(1, first, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+        else startForeground(1, first);
         if (pool.isShutdown()) { stopSelf(id); return START_NOT_STICKY; } // closing after "Stop all": stays paused, resumes later
         if (i == null || i.getStringExtra("key") == null) { if (pending.get() == 0) stopSelf(id); return START_NOT_STICKY; }
         String key = i.getStringExtra("key"), url = i.getStringExtra("url"), thumb = i.getStringExtra("thumb");

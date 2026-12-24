@@ -150,12 +150,14 @@ class SeriesScreen {
     private static void downloadAll(MainActivity act, List<MainActivity.Item> l) {
         act.io.execute(() -> {
             int n = 0;
+            List<MainActivity.Item> locked = new ArrayList<>();
+            JSONObject ask = null;
             for (MainActivity.Item it : l) {
                 if (act.states.containsKey(it.id)) continue;
                 try {
                     JSONObject ev = Api.event(it.id);
                     List<JSONObject> ts = Dl.tracks(ev);
-                    if (ts == null && Api.needsPassword(ev)) { act.denied(ev, () -> downloadAll(act, l)); return; }
+                    if (ts == null && Api.needsPassword(ev)) { locked.add(it); if (ask == null) ask = ev; continue; }
                     if (ts == null || ts.isEmpty()) continue;
                     String series = ev.optJSONObject("series") == null ? "" : ev.getJSONObject("series").optString("title");
                     String r = Dl.start(act, it.id, ev.optString("title"), series,
@@ -165,6 +167,7 @@ class SeriesScreen {
                 } catch (Exception ignored) {}
             }
             act.toast(n + " downloads queued");
+            if (ask != null) act.denied(ask, () -> downloadAll(act, locked));
         });
     }
 }
