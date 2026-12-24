@@ -36,6 +36,11 @@ public class DlTest {
         assertArrayEquals(data, Api.read(new java.io.ByteArrayInputStream(data)));
     }
 
+    @Test public void oneIsSingular() {
+        assertEquals("1 video", Ui.count(1, "video"));
+        assertEquals("0 videos", Ui.count(0, "video"));
+    }
+
     @Test public void notAuthorizedGivesNull() throws Exception {
         assertNull(Dl.tracks(new JSONObject("{}")));
     }

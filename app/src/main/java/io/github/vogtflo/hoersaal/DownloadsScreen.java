@@ -19,7 +19,7 @@ class DownloadsScreen {
         h.setPadding(a.dp(16), a.dp(8), a.dp(16), 0);
         col.addView(h);
         List<MainActivity.Item> l = a.downloadItems(false);
-        TextView sub = Ui.tv(a, String.format("%d videos · %.1f MB on this device", l.size(), Store.size(a) / 1048576.0), 13, Ui.MUTED, false);
+        TextView sub = Ui.tv(a, String.format("%s · %.1f MB on this device", Ui.count(l.size(), "video"), Store.size(a) / 1048576.0), 13, Ui.MUTED, false);
         sub.setPadding(a.dp(16), a.dp(2), a.dp(16), a.dp(4));
         col.addView(sub);
         int stopped = Dl.paused(a, true).size();
@@ -54,7 +54,7 @@ class DownloadsScreen {
             String mb = String.format("%.0f MB", bytes / 1048576.0);
             LinearLayout del = Ui.button(a, "Delete watched (" + seen.size() + " · " + mb + ")", R.drawable.ic_delete, false);
             del.setOnClickListener(v -> new AlertDialog.Builder(a).setTitle("Delete watched lectures?")
-                .setMessage(seen.size() + " downloads, " + mb + ". Your progress stays, and you can download them again.")
+                .setMessage(Ui.count(seen.size(), "download") + ", " + mb + ". Your progress stays, and you can download them again.")
                 .setPositiveButton("Delete", (d, w) -> { for (String k : seen) Store.delete(a, k); a.refresh(); })
                 .setNegativeButton("Cancel", null).show());
             LinearLayout.LayoutParams dp = new LinearLayout.LayoutParams(-2, -2);

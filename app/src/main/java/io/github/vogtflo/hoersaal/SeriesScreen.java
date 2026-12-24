@@ -116,7 +116,7 @@ class SeriesScreen {
         final int st = start;
         play.setOnClickListener(v -> act.open(l.get(st), l, st));
         all.setOnClickListener(v -> new AlertDialog.Builder(act).setTitle("Download all?")
-            .setMessage(l.size() + " lectures will download one after another.")
+            .setMessage(Ui.count(l.size(), "lecture") + " will download one after another.")
             .setPositiveButton("Download", (d, w) -> downloadAll(act, l)).setNegativeButton("Cancel", null).show());
         List<String> ids = new ArrayList<>();
         for (MainActivity.Item e : l) ids.add(e.id);
@@ -166,7 +166,7 @@ class SeriesScreen {
                     n++;
                 } catch (Exception ignored) {}
             }
-            act.toast(n + " downloads queued");
+            act.toast(Ui.count(n, "download") + " queued");
             if (ask != null) act.denied(ask, () -> downloadAll(act, locked));
         });
     }

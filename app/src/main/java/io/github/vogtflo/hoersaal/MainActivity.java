@@ -918,7 +918,7 @@ public class MainActivity extends Activity {
             Item p = new Item();
             p.kind = "PLAYLIST";
             p.id = p.title = n;
-            p.sub = Lists.playlist(this, n).size() + " items";
+            p.sub = Ui.count(Lists.playlist(this, n).size(), "item");
             col.addView(listRow(p, null, 0));
         }
         return scroll(col);

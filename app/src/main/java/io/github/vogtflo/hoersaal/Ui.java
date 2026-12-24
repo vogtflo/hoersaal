@@ -23,6 +23,8 @@ class Ui {
     // ETH corporate colors, used for course tiles without a picture.
     static final int[] PALETTE = {0xFF1F407A, 0xFF215CAF, 0xFF007894, 0xFF627313, 0xFF8E6713, 0xFFB7352D, 0xFFA7117A, 0xFF6F6F6F};
 
+    static String count(int n, String word) { return n + " " + word + (n == 1 ? "" : "s"); }
+
     static int dp(Context c, float v) { return Math.round(v * c.getResources().getDisplayMetrics().density); }
 
     static TextView tv(Context c, CharSequence s, float sp, int color, boolean bold) {
