@@ -289,10 +289,12 @@ public class MainActivity extends Activity {
         List<Item> l = new ArrayList<>();
         for (int i = 0; i < a.length(); i++) {
             JSONObject o = a.getJSONObject(i);
+            String type = o.getString("__typename");
+            if (!type.equals("SearchEvent") && !type.equals("SearchSeries")) continue; // portal pages have no id
             Item it = new Item();
             it.title = o.optString("title");
             it.date = o.optString("created", o.optString("sCreated"));
-            if (o.getString("__typename").equals("SearchSeries")) {
+            if (type.equals("SearchSeries")) {
                 it.kind = "SERIES";
                 it.id = "sr" + o.getString("id").substring(2); // search ids use a different prefix
                 it.sub = "Course";
